@@ -1,0 +1,20 @@
+# Xcode & Swift
+.DS_Store
+*.xcuserdata
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+DerivedData/
+.build/
+.swiftpm/
+build/
+dist/
+
+# Signing & Secrets (Never commit)
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+*.key
+.env
+.env.*
