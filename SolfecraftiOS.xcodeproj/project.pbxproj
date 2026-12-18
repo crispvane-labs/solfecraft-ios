@@ -16,6 +16,8 @@
 		A10000082C00000100000001 /* GuidedLessonModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000092C00000100000001 /* GuidedLessonModels.swift */; };
 		A10000092C00000100000001 /* SolfecraftAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000102C00000100000001 /* SolfecraftAudioEngine.swift */; };
 		A10000102C00000100000001 /* LessonPianoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000112C00000100000001 /* LessonPianoViews.swift */; };
+		A10000112C00000100000001 /* EarTrainingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000122C00000100000001 /* EarTrainingModels.swift */; };
+		A10000122C00000100000001 /* HarmonyEarViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000132C00000100000001 /* HarmonyEarViews.swift */; };
 		A10000072C00000100000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A20000072C00000100000001 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
@@ -32,6 +34,8 @@
 		A20000092C00000100000001 /* GuidedLessonModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolfecraftCore/Sources/SolfecraftCore/GuidedLessonModels.swift; sourceTree = "<group>"; };
 		A20000102C00000100000001 /* SolfecraftAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolfecraftiOS/Sources/SolfecraftAudioEngine.swift; sourceTree = "<group>"; };
 		A20000112C00000100000001 /* LessonPianoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolfecraftiOS/Sources/LessonPianoViews.swift; sourceTree = "<group>"; };
+		A20000122C00000100000001 /* EarTrainingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolfecraftCore/Sources/SolfecraftCore/EarTrainingModels.swift; sourceTree = "<group>"; };
+		A20000132C00000100000001 /* HarmonyEarViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolfecraftiOS/Sources/HarmonyEarViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -57,6 +61,8 @@
 				A20000092C00000100000001 /* GuidedLessonModels.swift */,
 				A20000102C00000100000001 /* SolfecraftAudioEngine.swift */,
 				A20000112C00000100000001 /* LessonPianoViews.swift */,
+				A20000122C00000100000001 /* EarTrainingModels.swift */,
+				A20000132C00000100000001 /* HarmonyEarViews.swift */,
 				A20000072C00000100000001 /* PrivacyInfo.xcprivacy */,
 				A20000082C00000100000001 /* Info.plist */,
 				A40000022C00000100000001 /* Products */,
@@ -149,6 +155,8 @@
 				A10000082C00000100000001 /* GuidedLessonModels.swift in Sources */,
 				A10000092C00000100000001 /* SolfecraftAudioEngine.swift in Sources */,
 				A10000102C00000100000001 /* LessonPianoViews.swift in Sources */,
+				A10000112C00000100000001 /* EarTrainingModels.swift in Sources */,
+				A10000122C00000100000001 /* HarmonyEarViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

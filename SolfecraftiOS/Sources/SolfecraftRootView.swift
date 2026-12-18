@@ -20,7 +20,7 @@ struct SolfecraftRootView: View {
                     .tabItem { Label(SolfecraftTab.lesson.title, systemImage: SolfecraftTab.lesson.systemImage) }
                     .tag(SolfecraftTab.lesson)
 
-                HarmonyPlaceholderView(store: store)
+                HarmonyEarTrainingView(store: store)
                     .tabItem { Label(SolfecraftTab.harmony.title, systemImage: SolfecraftTab.harmony.systemImage) }
                     .tag(SolfecraftTab.harmony)
 

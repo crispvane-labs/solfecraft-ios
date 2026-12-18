@@ -42,6 +42,19 @@ final class SolfecraftAudioEngine {
         }
     }
 
+    func playChord(_ frequenciesHz: [Double], durationSec: Double = 0.85, soundEnabled: Bool) {
+        stopAll()
+        guard soundEnabled, !frequenciesHz.isEmpty else { return }
+        ensureEngineRunning()
+        guard isStarted, let buffer = synthesizeChordBuffer(frequenciesHz: frequenciesHz, durationSec: durationSec) else {
+            return
+        }
+        playerNode.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        if !playerNode.isPlaying {
+            playerNode.play()
+        }
+    }
+
     func stopAll() {
         sequenceTask?.cancel()
         sequenceTask = nil
@@ -85,6 +98,33 @@ final class SolfecraftAudioEngine {
                 + 0.25 * sin(twoPi * frequencyHz * 2.0 * t)
                 + 0.10 * sin(twoPi * frequencyHz * 3.0 * t)
             channelData[frame] = Float(0.32 * envelope * wave)
+        }
+        return buffer
+    }
+
+    private func synthesizeChordBuffer(frequenciesHz: [Double], durationSec: Double) -> AVAudioPCMBuffer? {
+        let validFreqs = frequenciesHz.filter { $0 > 20 }
+        guard !validFreqs.isEmpty else { return nil }
+        let frameCount = AVAudioFrameCount(max(1, Int(sampleRate * durationSec)))
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount) else {
+            return nil
+        }
+        buffer.frameLength = frameCount
+        guard let channelData = buffer.floatChannelData?[0] else { return nil }
+
+        let twoPi = 2.0 * Double.pi
+        let norm = 0.34 / Double(validFreqs.count)
+        for frame in 0..<Int(frameCount) {
+            let t = Double(frame) / sampleRate
+            let attack = min(1.0, t / 0.015)
+            let decay = exp(-3.0 * t)
+            let envelope = attack * decay
+            var sum = 0.0
+            for freq in validFreqs {
+                sum += 0.70 * sin(twoPi * freq * t) + 0.30 * sin(twoPi * freq * 2.0 * t)
+            }
+            channelData[frame] = Float(norm * envelope * sum)
         }
         return buffer
     }

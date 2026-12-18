@@ -116,4 +116,23 @@ final class SolfecraftCoreTests: XCTestCase {
         XCTAssertEqual(stepIdx, 8)
         XCTAssertEqual(totalXp, 95) // 7 * 10 XP + 25 XP completion
     }
+
+    func testEarTrainingQuestionGenerationAndAccuracy() {
+        for seed in 0..<12 {
+            let intervalQ = EarTrainingGenerator.makeQuestion(mode: .intervals, seed: seed)
+            XCTAssertEqual(intervalQ.options.count, 4)
+            XCTAssertEqual(Set(intervalQ.options.map(\.id)).count, 4)
+            XCTAssertTrue(intervalQ.options.contains { $0.id == intervalQ.correctOptionId })
+            XCTAssertEqual(intervalQ.midiNotes.count, 2)
+
+            let triadQ = EarTrainingGenerator.makeQuestion(mode: .triads, seed: seed)
+            XCTAssertEqual(triadQ.options.count, 4)
+            XCTAssertTrue(triadQ.options.contains { $0.id == triadQ.correctOptionId })
+            XCTAssertEqual(triadQ.midiNotes.count, 3)
+        }
+
+        XCTAssertEqual(EarTrainingGenerator.accuracyPercent(correct: 0, total: 0), 0)
+        XCTAssertEqual(EarTrainingGenerator.accuracyPercent(correct: 3, total: 4), 75)
+        XCTAssertEqual(EarTrainingGenerator.accuracyPercent(correct: 10, total: 10), 100)
+    }
 }

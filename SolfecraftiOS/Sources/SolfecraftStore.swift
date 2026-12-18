@@ -14,6 +14,8 @@ final class SolfecraftStore {
         static let soundEnabled = "solfecraft.sound_enabled_v1"
         static let xpTotal = "solfecraft.xp_total_v1"
         static let activeLessonId = "solfecraft.active_lesson_id_v1"
+        static let earCorrect = "solfecraft.ear_correct_v1"
+        static let earTotal = "solfecraft.ear_total_v1"
     }
 
     private let defaults: UserDefaults
@@ -47,6 +49,17 @@ final class SolfecraftStore {
     var lessonStepIndex: Int = 0
     var lessonFeedbackMessage: String?
     var lessonFeedbackIsError: Bool = false
+    var earCorrect: Int {
+        didSet { defaults.set(earCorrect, forKey: StorageKey.earCorrect) }
+    }
+    var earTotal: Int {
+        didSet { defaults.set(earTotal, forKey: StorageKey.earTotal) }
+    }
+    var earDrillMode: EarDrillMode = .intervals
+    var earSeed: Int = 0
+    var earQuestionAnswered: Bool = false
+    var earFeedbackMessage: String?
+    var earFeedbackIsError: Bool = false
     var showShortcutGuideSheet: Bool = false
     var showPrivacySheet: Bool = false
     var showLicensesSheet: Bool = false
@@ -65,6 +78,54 @@ final class SolfecraftStore {
         self.shortcutBindings = ShortcutKeysEngine.decode(defaults.string(forKey: StorageKey.shortcutBindings))
         self.xpTotal = defaults.integer(forKey: StorageKey.xpTotal)
         self.activeLessonId = defaults.string(forKey: StorageKey.activeLessonId) ?? GuidedScaleLesson.cMajor.id
+        self.earCorrect = defaults.integer(forKey: StorageKey.earCorrect)
+        self.earTotal = defaults.integer(forKey: StorageKey.earTotal)
+    }
+
+    var activeEarQuestion: EarQuestion {
+        EarTrainingGenerator.makeQuestion(mode: earDrillMode, seed: earSeed)
+    }
+
+    var earAccuracyPercent: Int {
+        EarTrainingGenerator.accuracyPercent(correct: earCorrect, total: earTotal)
+    }
+
+    func selectEarMode(_ mode: EarDrillMode) {
+        earDrillMode = mode
+        earQuestionAnswered = false
+        earFeedbackMessage = nil
+        earFeedbackIsError = false
+    }
+
+    func playCurrentEarQuestion(arpeggiated: Bool) {
+        let freqs = activeEarQuestion.frequenciesHz()
+        if arpeggiated {
+            audioEngine.playSequence(freqs, stepDelayMs: 320, soundEnabled: soundEnabled)
+        } else {
+            audioEngine.playChord(freqs, durationSec: 0.9, soundEnabled: soundEnabled)
+        }
+    }
+
+    func submitEarAnswer(optionId: String) {
+        guard !earQuestionAnswered else { return }
+        earQuestionAnswered = true
+        earTotal += 1
+        if optionId == activeEarQuestion.correctOptionId {
+            earCorrect += 1
+            xpTotal += 15
+            earFeedbackIsError = false
+            earFeedbackMessage = "Correct — \(activeEarQuestion.correctLabel)! +15 XP"
+        } else {
+            earFeedbackIsError = true
+            earFeedbackMessage = "That was \(activeEarQuestion.correctLabel). Tap Next Question to continue."
+        }
+    }
+
+    func nextEarQuestion() {
+        earSeed += 1
+        earQuestionAnswered = false
+        earFeedbackMessage = nil
+        earFeedbackIsError = false
     }
 
     var activeLesson: GuidedScaleLesson {
