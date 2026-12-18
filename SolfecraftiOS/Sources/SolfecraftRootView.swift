@@ -187,6 +187,8 @@ private struct ToolsSettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                ToolsMetronomeAndTunerCard(store: store)
+
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Appearance", systemImage: "circle.lefthalf.filled")
                         .font(.headline)

@@ -55,6 +55,19 @@ final class SolfecraftAudioEngine {
         }
     }
 
+    func playMetronomeClick(accented: Bool, soundEnabled: Bool) {
+        guard soundEnabled else { return }
+        ensureEngineRunning()
+        let freq = accented ? 1200.0 : 840.0
+        guard isStarted, let buffer = synthesizeClickBuffer(frequencyHz: freq, accented: accented) else {
+            return
+        }
+        playerNode.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        if !playerNode.isPlaying {
+            playerNode.play()
+        }
+    }
+
     func stopAll() {
         sequenceTask?.cancel()
         sequenceTask = nil
@@ -125,6 +138,27 @@ final class SolfecraftAudioEngine {
                 sum += 0.70 * sin(twoPi * freq * t) + 0.30 * sin(twoPi * freq * 2.0 * t)
             }
             channelData[frame] = Float(norm * envelope * sum)
+        }
+        return buffer
+    }
+
+    private func synthesizeClickBuffer(frequencyHz: Double, accented: Bool) -> AVAudioPCMBuffer? {
+        let durationSec = 0.045
+        let frameCount = AVAudioFrameCount(max(1, Int(sampleRate * durationSec)))
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount) else {
+            return nil
+        }
+        buffer.frameLength = frameCount
+        guard let channelData = buffer.floatChannelData?[0] else { return nil }
+
+        let twoPi = 2.0 * Double.pi
+        let gain = accented ? 0.45 : 0.30
+        for frame in 0..<Int(frameCount) {
+            let t = Double(frame) / sampleRate
+            let envelope = exp(-75.0 * t)
+            let wave = sin(twoPi * frequencyHz * t)
+            channelData[frame] = Float(gain * envelope * wave)
         }
         return buffer
     }
