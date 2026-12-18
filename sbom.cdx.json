@@ -1,0 +1,14 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "SolfecraftiOS",
+      "version": "1.0.0",
+      "description": "Zero-dependency native SwiftUI iPhone app for offline music theory learning."
+    }
+  },
+  "components": []
+}
