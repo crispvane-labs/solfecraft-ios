@@ -12,9 +12,12 @@ final class SolfecraftStore {
         static let shortcutBindings = "solfecraft.shortcut_key_bindings_v1"
         static let appearanceMode = "solfecraft.appearance_mode_v1"
         static let soundEnabled = "solfecraft.sound_enabled_v1"
+        static let xpTotal = "solfecraft.xp_total_v1"
+        static let activeLessonId = "solfecraft.active_lesson_id_v1"
     }
 
     private let defaults: UserDefaults
+    private let audioEngine = SolfecraftAudioEngine()
 
     var selectedTab: SolfecraftTab = .path
     var appearanceMode: AppAppearanceMode {
@@ -35,7 +38,15 @@ final class SolfecraftStore {
     }
 
     var streakDays: Int = 1
-    var xpTotal: Int = 0
+    var xpTotal: Int {
+        didSet { defaults.set(xpTotal, forKey: StorageKey.xpTotal) }
+    }
+    var activeLessonId: String {
+        didSet { defaults.set(activeLessonId, forKey: StorageKey.activeLessonId) }
+    }
+    var lessonStepIndex: Int = 0
+    var lessonFeedbackMessage: String?
+    var lessonFeedbackIsError: Bool = false
     var showShortcutGuideSheet: Bool = false
     var showPrivacySheet: Bool = false
     var showLicensesSheet: Bool = false
@@ -52,6 +63,52 @@ final class SolfecraftStore {
         }
         // Vanilla install / first start-up: strictly zero shortcut keys assigned.
         self.shortcutBindings = ShortcutKeysEngine.decode(defaults.string(forKey: StorageKey.shortcutBindings))
+        self.xpTotal = defaults.integer(forKey: StorageKey.xpTotal)
+        self.activeLessonId = defaults.string(forKey: StorageKey.activeLessonId) ?? GuidedScaleLesson.cMajor.id
+    }
+
+    var activeLesson: GuidedScaleLesson {
+        GuidedScaleLesson.byId(activeLessonId)
+    }
+
+    func selectLesson(_ lessonId: String) {
+        activeLessonId = GuidedScaleLesson.byId(lessonId).id
+        lessonStepIndex = 0
+        lessonFeedbackMessage = nil
+        lessonFeedbackIsError = false
+    }
+
+    func pressPianoKey(_ key: PianoKeySpec) {
+        audioEngine.playFrequency(key.frequencyHz(), soundEnabled: soundEnabled)
+        let outcome = GuidedLessonEvaluator.evaluate(
+            lesson: activeLesson,
+            currentStepIndex: lessonStepIndex,
+            pressedKeyId: key.id
+        )
+        lessonStepIndex = outcome.nextStepIndex
+        if outcome.isCorrect {
+            xpTotal += outcome.xpEarned
+            lessonFeedbackIsError = false
+            lessonFeedbackMessage = outcome.completedLesson
+                ? "Scale completed! +\(outcome.xpEarned) XP"
+                : "Correct (\(key.label))! +\(outcome.xpEarned) XP"
+        } else if lessonStepIndex < activeLesson.steps.count {
+            let expected = activeLesson.steps[lessonStepIndex].targetKeyId
+            lessonFeedbackIsError = true
+            lessonFeedbackMessage = "Played \(key.label) — try \(expected)"
+        }
+    }
+
+    func auditionActiveScale() {
+        let freqs = activeLesson.steps.compactMap { PianoKeySpec.byId($0.targetKeyId)?.frequencyHz() }
+        audioEngine.playSequence(freqs, soundEnabled: soundEnabled)
+    }
+
+    func resetActiveLesson() {
+        audioEngine.stopAll()
+        lessonStepIndex = 0
+        lessonFeedbackMessage = nil
+        lessonFeedbackIsError = false
     }
 
     var preferredColorScheme: ColorScheme? {
@@ -95,7 +152,14 @@ final class SolfecraftStore {
             showShortcutGuideSheet = true
         case "sound_mute_toggle":
             soundEnabled.toggle()
+            if !soundEnabled { audioEngine.stopAll() }
             lastStatusMessage = soundEnabled ? "Audio enabled" : "Audio muted"
+        case "stop_all_audio":
+            audioEngine.stopAll()
+            lastStatusMessage = "Stopped all active audio"
+        case "concert_a4_tone":
+            audioEngine.playFrequency(440.0, durationSec: 1.0, soundEnabled: soundEnabled)
+            lastStatusMessage = "Auditioned Concert A4 (440 Hz)"
         default:
             selectedTab = action.targetTab
             lastStatusMessage = "Opened \(action.label)"

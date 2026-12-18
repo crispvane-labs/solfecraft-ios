@@ -16,7 +16,7 @@ struct SolfecraftRootView: View {
                     .tabItem { Label(SolfecraftTab.path.title, systemImage: SolfecraftTab.path.systemImage) }
                     .tag(SolfecraftTab.path)
 
-                LessonPlaceholderView(store: store)
+                GuidedLessonPianoView(store: store)
                     .tabItem { Label(SolfecraftTab.lesson.title, systemImage: SolfecraftTab.lesson.systemImage) }
                     .tag(SolfecraftTab.lesson)
 

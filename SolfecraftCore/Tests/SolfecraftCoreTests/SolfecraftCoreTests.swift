@@ -84,4 +84,36 @@ final class SolfecraftCoreTests: XCTestCase {
         XCTAssertFalse(BooleanSearchEngine.matches(query: "tab -path", action: pathTab, assignedCombo: nil))
         XCTAssertTrue(BooleanSearchEngine.matches(query: "\"Ctrl+M\"", action: metronome, assignedCombo: "Ctrl+M"))
     }
+
+    func testPianoKeyFrequenciesAndGuidedLessonEvaluation() {
+        let a4 = PianoKeySpec.byId("A4")!
+        let c4 = PianoKeySpec.byId("C4")!
+        let c5 = PianoKeySpec.byId("C5")!
+        XCTAssertEqual(a4.frequencyHz(), 440.0, accuracy: 0.01)
+        XCTAssertEqual(c4.frequencyHz(), 261.63, accuracy: 0.05)
+        XCTAssertEqual(c5.frequencyHz(), 523.25, accuracy: 0.05)
+
+        let lesson = GuidedScaleLesson.cMajor
+        XCTAssertEqual(lesson.steps.count, 8)
+
+        let wrong = GuidedLessonEvaluator.evaluate(lesson: lesson, currentStepIndex: 0, pressedKeyId: "D4")
+        XCTAssertFalse(wrong.isCorrect)
+        XCTAssertEqual(wrong.nextStepIndex, 0)
+        XCTAssertEqual(wrong.xpEarned, 0)
+
+        var stepIdx = 0
+        var totalXp = 0
+        for step in lesson.steps {
+            let result = GuidedLessonEvaluator.evaluate(
+                lesson: lesson,
+                currentStepIndex: stepIdx,
+                pressedKeyId: step.targetKeyId
+            )
+            XCTAssertTrue(result.isCorrect)
+            stepIdx = result.nextStepIndex
+            totalXp += result.xpEarned
+        }
+        XCTAssertEqual(stepIdx, 8)
+        XCTAssertEqual(totalXp, 95) // 7 * 10 XP + 25 XP completion
+    }
 }
